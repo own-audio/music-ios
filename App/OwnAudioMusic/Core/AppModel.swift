@@ -40,6 +40,8 @@ final class AppModel {
     let covers: CoverArtLoader
     let resumeStore: ResumeStore
     let downloads: DownloadManager
+    /// Songs being uploaded from this device to own.audio servers.
+    let uploads = UploadManager()
 
     /// Each server's whole library on the phone, once synced.
     private(set) var catalogues: [UUID: Catalogue] = [:]
@@ -384,6 +386,14 @@ final class AppModel {
         sources[serverId] as? OwnAudioSource
     }
 
+    /// Songs can be uploaded from here to an own.audio server signed in with an account (not
+    /// the shared demo, which has none). Whether the family lets this member add music is the
+    /// server's to say, on the first upload.
+    func canUpload(serverId: UUID) -> Bool {
+        guard let server = servers.first(where: { $0.id == serverId }), case .ownAudio(_, _, .some) = server.auth else { return false }
+        return ownAudioSource(serverId: serverId) != nil
+    }
+
     // MARK: Devices (own.audio sessions)
 
     func sessions(serverId: UUID) async throws -> [DeviceSession] {
@@ -437,6 +447,9 @@ final class AppModel {
         hasLoaded = true
         followLibraryChanges()
         downloads.resume()
+        uploads.clientProvider = { [weak self] serverId in self?.canUpload(serverId: serverId) == true ? self?.ownAudioSource(serverId: serverId)?.client : nil }
+        uploads.resume()
+        uploadFromLaunchArguments()
         Task {
             await chooseAddresses()
             await syncCatalogues()
@@ -982,6 +995,18 @@ final class AppModel {
                 containerId: containerId.map { "\(serverId.uuidString)|\($0)" }
             )
         }
+    }
+
+    /// Debug builds only: `-debugUploadPaths "<path>|<path>"` uploads those files and folders
+    /// to the active server, as if picked in the Files app; a simulator reads the Mac's disk,
+    /// so the whole upload can be tested without driving the picker.
+    private func uploadFromLaunchArguments() {
+        #if DEBUG
+        guard let paths = UserDefaults.standard.string(forKey: "debugUploadPaths"), let serverId = activeServerId else { return }
+        let urls = paths.split(separator: "|").map { URL(fileURLWithPath: String($0)) }
+        let added = uploads.add(urls, serverId: serverId)
+        Logger.app.info("debug upload: \(added) songs from \(urls.count) items")
+        #endif
     }
 
     /// Debug builds only: `-debugServerHost <url> -debugServerUser <name> -debugServerPassword <secret>`

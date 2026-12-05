@@ -17,7 +17,8 @@ your own.
 
 ### No server? Use own.audio
 
-The card at the top is for someone without a server. own.audio keeps your music for you.
+The card at the top is for someone without a server. own.audio has no music of its own: you
+upload your own files and play them on every device (see [Adding your music](#adding-your-music-ownaudio)).
 
 - **Create an own.audio Account** opens a sheet with **Continue with Apple** and **Continue
   with Google** at the top: either makes the account on first use. Or fill in **Your Name**,
@@ -71,6 +72,35 @@ server address, tap the button, and the app shows a code. Enter it in a Jellyfin
 app where you are already signed in, under Quick Connect in your user settings. The app waits
 ("Waiting for approval…") and signs in once you approve. If the server has Quick Connect turned
 off, the app says so; an administrator can turn it on in the Jellyfin dashboard.
+
+## Adding your music (own.audio)
+
+A new own.audio account starts empty: own.audio is not a streaming catalogue, it plays the
+files you bring. Until the library has something in it, **Home** shows an **Add Your Music**
+card in place of the shelves.
+
+- **Upload from This iPhone** (iPad, Mac) opens **Upload Music**. **Choose Songs…** picks one
+  song or several in the Files app; **Choose Folders…** picks whole folders, and everything in
+  them is taken, subfolders too. Covers, notes and other files that are not audio stay behind.
+  Songs are files such as MP3, M4A, FLAC, Opus, OGG, WAV or AIFF.
+- The server reads titles, artists, albums, disc and track numbers and embedded covers from the
+  files, as it does for uploads on the web. The songs are yours alone until you share them.
+- The upload goes on when you leave the app. **Home** shows how many songs are left, and new
+  albums appear as they arrive. **Try Again** sends the ones that failed again; **Stop
+  Uploading** stops the rest (songs already up stay).
+- Only files in the Files app can be picked: iCloud Drive, **On My iPhone**, a USB drive or a
+  network share. Songs in the iPhone's own Music app can't be uploaded from here; iOS keeps
+  them to that app.
+
+For a big collection a computer is quicker: open the web app (for the hosted service,
+`app.own.audio`; for your own server, its address), sign in with the same account and under
+**Music** choose **Add music**. **Send Link** sends that page to your computer.
+
+Once there are songs, **Upload** stays next to **Shuffle All** on **Home**; the upload button and the
+**Upload Music** row in the **Library** tab (on iPad, **Upload Music** in its sidebar) and **Settings** →
+**Add Music** open the same screen. Uploading works on own.audio servers you are signed in to
+with an account, the hosted service or your own; the demo and Navidrome or Jellyfin servers
+are filled the way their own software does it.
 
 ## The tabs
 

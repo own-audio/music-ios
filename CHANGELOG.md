@@ -9,6 +9,26 @@ package, merged into this repository — is in `docs/history/`.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-05
+
+### Added
+
+- Uploading music from the device to an own.audio server (hosted or self-hosted): one song,
+  several, or whole folders from the Files app, subfolders included. Each file is copied in just
+  before it goes, sent straight to storage by a background session that carries on with the
+  app closed, then made a song with `POST /api/v2/tracks` (retries can't make two). The server
+  reads the tags; songs are private to the uploader, as on the web. **Upload Music** has
+  progress, Try Again and Stop; Home shows a line while songs are going up and refreshes as
+  they arrive. Always in sight: **Upload** next to Shuffle All on Home, a button and an Upload Music row in
+  the Library tab (Upload Music in the iPad sidebar), the empty Home's card and Settings → Add Music.
+  Tested end to end against a fresh 1.0.12 server, the NAS (1.0.12) and production.
+- An empty own.audio library shows **Add Your Music** on Home instead of "No Music Yet": it says
+  own.audio has no music of its own, offers the upload from this device first and the web app
+  second (app.own.audio for the hosted service, the server's own address otherwise, with a
+  share button to send the link to a computer). Shuffle All is hidden while there is nothing to
+  shuffle. The welcome screen says the same: you bring your files. Nearly every account made in
+  the app had stayed empty.
+
 ## [1.0.3] - 2026-11-26
 
 ### Added

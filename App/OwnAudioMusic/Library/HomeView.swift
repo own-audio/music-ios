@@ -12,28 +12,56 @@ struct HomeView: View {
     @State private var state: LoadState<Void> = .loading
     @State private var isShuffling = false
     @State private var isShowingSettings = false
+    @State private var isShowingUploads = false
+
+    /// An empty own.audio library has nothing to shuffle; the card that says how to fill it
+    /// takes the top instead.
+    private var isEmptyLibrary: Bool {
+        if case .loaded = state { return recent.isEmpty && newest.isEmpty && playlists.isEmpty && !model.isOffline }
+        return false
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
-                Button {
-                    shuffleAll()
-                } label: {
-                    Group {
-                        if isShuffling {
-                            ProgressView()
-                        } else {
-                            Label("Shuffle All", systemImage: "shuffle")
+                if let server = model.activeServer, model.uploads.jobs(on: server.id).contains(where: { $0.stage != .done }) {
+                    uploadStatus(server)
+                        .padding(.horizontal, Theme.Spacing.screenEdge)
+                }
+                if !isEmptyLibrary {
+                    HStack(spacing: Theme.Spacing.sm) {
+                        Button {
+                            shuffleAll()
+                        } label: {
+                            Group {
+                                if isShuffling {
+                                    ProgressView()
+                                } else {
+                                    Label("Shuffle All", systemImage: "shuffle")
+                                }
+                            }
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, Theme.Spacing.sm)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(isShuffling)
+                        .accessibilityIdentifier("home.shuffleAll")
+                        // Uploading stays in sight once the library has songs, not only on the
+                        // empty card.
+                        if let server = model.activeServer, model.canUpload(serverId: server.id) {
+                            Button { isShowingUploads = true } label: {
+                                Label("Upload", systemImage: "square.and.arrow.up")
+                                    .font(.headline)
+                                    .padding(.vertical, Theme.Spacing.sm)
+                            }
+                            .buttonStyle(.bordered)
+                            .disabled(model.isOffline)
+                            .accessibilityIdentifier("home.upload")
                         }
                     }
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, Theme.Spacing.sm)
+                    .padding(.horizontal, Theme.Spacing.screenEdge)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(isShuffling)
-                .padding(.horizontal, Theme.Spacing.screenEdge)
-                .accessibilityIdentifier("home.shuffleAll")
 
                 LoadStateView(state: state, retry: load) { _ in
                     VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
@@ -52,6 +80,9 @@ struct HomeView: View {
                                     "Nothing Downloaded", systemImage: "arrow.down.circle",
                                     description: Text("Download albums and playlists to listen without a network.")
                                 )
+                            } else if let server = model.activeServer, server.kind == .ownAudio {
+                                AddMusicGuide(server: server)
+                                    .padding(.horizontal, Theme.Spacing.screenEdge)
                             } else {
                                 ContentUnavailableView(
                                     "No Music Yet", systemImage: "music.note",
@@ -101,6 +132,36 @@ struct HomeView: View {
         }
         .refreshable { await load() }
         .task(id: model.isOffline) { await load() }
+        // New songs show up as they are made while the library is empty, then once the
+        // upload is through.
+        .onChange(of: model.uploads.madeCount) {
+            guard let server = model.activeServer else { return }
+            if isEmptyLibrary || model.uploads.pendingCount(on: server.id) == 0 { Task { await load() } }
+        }
+        .uploadMusicSheet(isPresented: $isShowingUploads)
+    }
+
+    /// Songs still going up from this device, or some that didn't make it.
+    private func uploadStatus(_ server: ServerRecord) -> some View {
+        let pending = model.uploads.pendingCount(on: server.id)
+        let failed = model.uploads.failedCount(on: server.id)
+        return Button { isShowingUploads = true } label: {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+                if pending > 0 {
+                    Label("Songs left to upload: \(pending)", systemImage: "arrow.up.circle")
+                    ProgressView(value: model.uploads.progress(on: server.id)).tint(Theme.Colors.accent)
+                } else {
+                    Label("Songs not uploaded: \(failed)", systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.orange)
+                }
+            }
+            .font(.subheadline)
+            .padding(Theme.Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.miniPlayer).fill(Theme.Colors.accent.opacity(0.08)))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.uploads")
     }
 
     /// With more than one server, which one the library shows is a tap away.

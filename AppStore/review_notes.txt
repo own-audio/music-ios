@@ -4,6 +4,8 @@ The app plays music from servers the listener runs or rents: own.audio, and any 
 
 Some parts appear only when the server offers them: the family and its shared songs, listening statistics, identifying songs with MusicBrainz, and sign-in with Apple or Google. The app sells nothing and links to no purchase.
 
+Uploading music (new in 1.0.4): Home → Upload, or Library → Upload Music, picks audio files or folders in the Files app and sends them to the account's own.audio server. The demo account is read-only, so there each file ends with "This account isn't allowed to do that." With an own.audio account of one's own (free sign-up at https://app.own.audio) the songs upload and appear in the library.
+
 Deleting an account: Settings → the server → Delete Account… The demo's shared account is protected by the server, so deleting it is refused with an explanation; on any other own.audio account it deletes the account and everything it added.
 
 The app is free and open source (MPL-2.0): https://github.com/own-audio/music-ios

@@ -209,6 +209,17 @@ extension ServerSetup {
         }
     }
 
+    /// Where an own.audio server's web app is, for adding music: nothing can be uploaded from
+    /// the phone. The hosted service's API and web app are on different hosts; a server
+    /// someone runs serves its web app at its own address.
+    public static func ownAudioWebAddress(for host: URL) -> URL {
+        switch host.host(percentEncoded: false)?.lowercased() {
+        case "api.own.audio": URL(string: "https://app.own.audio")!
+        case "api-canary.own.audio": URL(string: "https://app-canary.own.audio")!
+        default: host
+        }
+    }
+
     /// An own.audio server's Subsonic key for an account, fetched with the account's email and
     /// password: own.audio's Subsonic API takes the key, not the password, and nobody should
     /// have to copy it out of the web app. Throws `.signInRejected` for a wrong password.

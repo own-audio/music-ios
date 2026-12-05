@@ -112,7 +112,7 @@ struct OnboardingView: View {
             VStack(spacing: Theme.Spacing.xs) {
                 Text("No server? Use own.audio")
                     .font(.headline)
-                Text("own.audio keeps your music for you. Upload it once and play it here.")
+                Text("own.audio has no music of its own: you upload your files, from this device or a computer, and play them everywhere.")
                     .font(.footnote)
                     .foregroundStyle(Theme.Colors.muted)
                     .multilineTextAlignment(.center)

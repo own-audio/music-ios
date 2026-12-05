@@ -24,6 +24,21 @@ struct SettingsView: View {
         Form {
             ServersSection(isAdding: $isAddingServer, removing: $removingServer)
 
+            if let server = model.activeServer, server.kind == .ownAudio {
+                Section {
+                    NavigationLink {
+                        ScrollView {
+                            AddMusicGuide(server: server, highlighted: false)
+                                .padding(Theme.Spacing.screenEdge)
+                        }
+                        .navigationTitle("Add Music")
+                    } label: {
+                        Label("Add Music", systemImage: "square.and.arrow.up.on.square")
+                    }
+                    .accessibilityIdentifier("settings.addMusic")
+                }
+            }
+
             Section {
                 NavigationLink {
                     DownloadsView()

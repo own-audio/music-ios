@@ -107,6 +107,7 @@ private struct LibraryTab: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var selection: SidebarItem? = .section(.artists)
+    @State private var isUploading = false
 
     var body: some View {
         if sizeClass == .regular {
@@ -120,8 +121,17 @@ private struct LibraryTab: View {
                     Label("Downloads", systemImage: "arrow.down.circle")
                         .tag(SidebarItem.downloads)
                         .accessibilityIdentifier("library.downloads")
+                    if let server = model.activeServer, model.canUpload(serverId: server.id) {
+                        Section {
+                            Button { isUploading = true } label: {
+                                Label("Upload Music", systemImage: "square.and.arrow.up")
+                            }
+                            .accessibilityIdentifier("library.upload")
+                        }
+                    }
                 }
                 .navigationTitle("Library")
+                .uploadMusicSheet(isPresented: $isUploading)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
             } detail: {
                 NavigationStack {

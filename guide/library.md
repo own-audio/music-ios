@@ -16,9 +16,16 @@ description: "Home, albums, artists, genres, songs and concerts in own.audio Mus
 
 - **Shuffle All** plays a random hundred songs from the whole library. The server picks them,
   so it works the same for any size of library.
+- **Upload**, next to it on an own.audio server, adds songs from this device; see
+  [Adding your music](getting-started.md#adding-your-music-ownaudio).
 - **Recently Played** and **Recently Added**: albums in rows you scroll sideways. Tap a title
   to see the full list.
 - **Playlists**: your playlists, in the same kind of row.
+
+On an own.audio server whose library is still empty, Home shows **Add Your Music** instead, and
+**Shuffle All** is hidden until there is something to shuffle; see
+[Adding your music](getting-started.md#adding-your-music-ownaudio). While songs are uploading
+from this device, a line at the top says how many are left; tap it to see the upload.
 
 At the top: the server menu (with more than one server, see
 [Getting started](getting-started.md#several-servers)), the **Offline Mode** button (the
@@ -32,7 +39,7 @@ Pull down to refresh. Offline, Home shows **Downloaded Albums** instead of what 
 
 On iPhone, **Library** is a grid of sections: **Artists**, **Albums**, **Songs**, **Genres**,
 **Favorites**, and **Concerts** when the server keeps them. The arrow at the top right opens
-**Downloads**. On an own.audio server that offers it, **Identify Library** is under the grid
+**Downloads**; on an own.audio server, the upload button next to it, and the **Upload Music** row under the grid, open **Upload Music**. On an own.audio server that offers it, **Identify Library** is under the grid
 (see [Identify](identify.md)).
 
 On iPad the sections are a sidebar; see [iPad](ipad.md).

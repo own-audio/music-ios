@@ -856,7 +856,7 @@ public struct OwnAudioSource: MusicSource, ChangeFeedCatalogue, BatchedOfflineEd
         }
     }
 
-    static func sourceError(_ error: OwnAudioError) -> SourceError {
+    public static func sourceError(_ error: OwnAudioError) -> SourceError {
         switch error {
         case .signedOut, .twoFactorRequired: .signInRejected
         case .problem(let p) where p.status == 401: .signInRejected

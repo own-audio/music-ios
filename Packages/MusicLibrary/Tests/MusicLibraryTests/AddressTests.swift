@@ -118,4 +118,11 @@ struct OwnAudioAPIAddressTests {
         #expect(ServerSetup.ownAudioAPIAddress("api-canary.own.audio") == "api-canary.own.audio")
         #expect(ServerSetup.ownAudioAPIAddress("192.168.1.20:4533") == "192.168.1.20:4533")
     }
+
+    @Test("the hosted API's web app is on its own host; a server someone runs serves its own")
+    func webAddress() {
+        #expect(ServerSetup.ownAudioWebAddress(for: URL(string: "https://api.own.audio")!).absoluteString == "https://app.own.audio")
+        #expect(ServerSetup.ownAudioWebAddress(for: URL(string: "https://API-Canary.own.audio/")!).absoluteString == "https://app-canary.own.audio")
+        #expect(ServerSetup.ownAudioWebAddress(for: URL(string: "http://192.168.1.20:8099")!).absoluteString == "http://192.168.1.20:8099")
+    }
 }

@@ -10,11 +10,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
         Task { @MainActor in
-            guard identifier == DownloadManager.sessionIdentifier else { return completionHandler() }
             let model = AppModel.shared
-            model.downloads.backgroundCompletion = completionHandler
-            // The next songs need the servers' addresses, which loading sets up.
-            if !model.hasLoaded { await model.load() } else { model.downloads.resume() }
+            switch identifier {
+            case DownloadManager.sessionIdentifier:
+                model.downloads.backgroundCompletion = completionHandler
+                // The next songs need the servers' addresses, which loading sets up.
+                if !model.hasLoaded { await model.load() } else { model.downloads.resume() }
+            case UploadManager.sessionIdentifier:
+                model.uploads.backgroundCompletion = completionHandler
+                if !model.hasLoaded { await model.load() } else { model.uploads.resume() }
+            default:
+                completionHandler()
+            }
         }
     }
 }

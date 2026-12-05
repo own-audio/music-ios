@@ -49,6 +49,7 @@ enum LibrarySection: String, CaseIterable, Identifiable, Hashable {
 /// The Library tab's root on iPhone: a grid of sections. Downloads is a toolbar button.
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
+    @State private var isUploading = false
     private let columns = [
         GridItem(.flexible(), spacing: Theme.Spacing.md),
         GridItem(.flexible(), spacing: Theme.Spacing.md),
@@ -77,6 +78,21 @@ struct LibraryView: View {
             }
             .padding(Theme.Spacing.screenEdge)
 
+            if let server = model.activeServer, model.canUpload(serverId: server.id) {
+                Button { isUploading = true } label: {
+                    Label("Upload Music", systemImage: "square.and.arrow.up")
+                        .font(.headline)
+                        .foregroundStyle(.tint)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(Theme.Spacing.lg)
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, Theme.Spacing.screenEdge)
+                .padding(.bottom, Theme.Spacing.md)
+                .accessibilityIdentifier("library.uploadRow")
+            }
+
             if let identify = IdentifyAccess.shared.server(model) {
                 NavigationLink {
                     IdentifyRunsView(client: identify.client, charges: identify.charges)
@@ -93,8 +109,15 @@ struct LibraryView: View {
         }
         .navigationTitle("Library")
         .toolbar {
+            if let server = model.activeServer, model.canUpload(serverId: server.id) {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { isUploading = true } label: { Label("Upload Music", systemImage: "square.and.arrow.up") }
+                        .accessibilityIdentifier("library.upload")
+                }
+            }
             ToolbarItem(placement: .primaryAction) { DownloadsButton() }
         }
+        .uploadMusicSheet(isPresented: $isUploading)
     }
 }
 
