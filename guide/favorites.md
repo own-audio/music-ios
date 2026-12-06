@@ -18,6 +18,14 @@ A favorite song has a small star in song lists. **Library → Favorites** lists 
 into **Songs**, **Albums** and **Artists**, with **Play** and **Shuffle** for the songs. The
 albums list can also be sorted by **Favorites**.
 
+## Not for me (own.audio)
+
+On an own.audio server, the thumb down to the left of the title in the player says you don't
+want to hear the song: the player moves on to the next one, and the server plays it less often
+in your mixes and smart playlists. This wears off over a few months. The song stays in the
+library, and nothing changes for the rest of the family. The web app and the Mac app list the
+songs you turned down, so you can take one back.
+
 ## Ratings
 
 On servers with ratings (own.audio and Subsonic servers such as Navidrome; not Jellyfin), songs

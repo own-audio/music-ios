@@ -1329,6 +1329,14 @@ final class AppModel {
         }
     }
 
+    /// "Not for me" on a song, then on to the next one if it is the one playing: nobody wants to
+    /// sit through what they just turned down. Needs the server, so not offline.
+    func dislike(_ compositeId: String) async throws {
+        guard let (source, itemId) = await resolve(compositeId) else { return }
+        try await source.dislike(songId: itemId)
+        if engine.currentTrack?.id == compositeId { engine.next() }
+    }
+
     /// `rating` 1–5, or 0 to clear it, for a song or an album.
     func setRating(_ compositeId: String, kind: FavoriteKind, rating: Int) async throws {
         guard let (source, itemId) = await resolve(compositeId) else { return }

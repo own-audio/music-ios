@@ -17,6 +17,8 @@ public struct Capabilities: OptionSet, Sendable, Hashable {
     /// The server counts plays itself from the playback reports it was sent while playing;
     /// only plays it never heard about (made offline) are reported afterwards.
     public static let countsPlaysFromReports = Capabilities(rawValue: 1 << 4)
+    /// "Not for me" on a song: the server plays it less often in the listener's mixes.
+    public static let dislikes = Capabilities(rawValue: 1 << 5)
 }
 
 /// Album orders a source can list in. `highestRated` needs `.ratings`.
@@ -77,6 +79,8 @@ public protocol MusicSource: Sendable {
     func setFavorite(_ kind: FavoriteKind, id: String, _ isFavorite: Bool) async throws
     /// 1–5, or 0 to clear.
     func setRating(id: String, rating: Int) async throws
+    /// "Not for me"; only where `.dislikes` is offered.
+    func dislike(songId: String) async throws
 
     // Playlists
     func playlists() async throws -> [Playlist]
@@ -125,6 +129,7 @@ public protocol MusicSource: Sendable {
 }
 
 extension MusicSource {
+    public func dislike(songId: String) async throws { throw SourceError.unsupported }
     public func supportsConcerts() async -> Bool { false }
     public func concerts() async throws -> [Album] { throw SourceError.unsupported }
     public func chapters(songId: String) async throws -> [SongChapter] { [] }

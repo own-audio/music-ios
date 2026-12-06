@@ -89,7 +89,7 @@ public struct OwnAudioSource: MusicSource, ChangeFeedCatalogue, BatchedOfflineEd
     }
 
     /// No instant mix: the server has nothing to pick similar songs from.
-    public var capabilities: Capabilities { [.ratings, .lowerBitrate] }
+    public var capabilities: Capabilities { [.ratings, .lowerBitrate, .dislikes] }
     public var albumSorts: [AlbumSort] { [.name, .artist, .newest, .recentlyPlayed, .mostPlayed, .random, .favorites, .highestRated] }
     /// The API's sign-in (gone after a refused refresh), and the Subsonic key where there is one.
     public func checkConnection() async -> ConnectionStatus {
@@ -313,6 +313,15 @@ public struct OwnAudioSource: MusicSource, ChangeFeedCatalogue, BatchedOfflineEd
             try await subsonic.setFavorite(kind, id: id, isFavorite)
         }
         listener.setFavourite(id, isFavorite)
+    }
+
+    /// Only through the API: Subsonic has no such thing.
+    public func dislike(songId: String) async throws {
+        do {
+            try await client.dislike(trackId: songId)
+        } catch let error as OwnAudioError {
+            throw Self.sourceError(error)
+        }
     }
 
     /// The API rates a track or an album by kind, and the app has only the id: the kind is known

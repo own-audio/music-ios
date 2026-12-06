@@ -210,6 +210,24 @@ struct PlayerView: View {
                     .frame(width: PlayerLayout.contentWidth - 2 * Theme.minTarget)
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("player.title")
+                // Opposite the star, "not for me": own.audio plays the song less often in this
+                // listener's mixes, and the player moves on.
+                if let track = engine.currentTrack, model.capabilities.contains(.dislikes), !model.isOffline {
+                    Button {
+                        Haptics.impact(.light)
+                        model.perform { try await model.dislike(track.id) }
+                    } label: {
+                        Image(systemName: "hand.thumbsdown")
+                            .font(.system(size: 20))
+                            .foregroundStyle(Color.white.opacity(0.8))
+                            .frame(width: Theme.minTarget, height: Theme.minTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("Not for Me")
+                    .accessibilityHint("Plays this song less often in your mixes and skips to the next one")
+                    .accessibilityIdentifier("player.dislike")
+                }
                 if let track = engine.currentTrack {
                     let starred = model.isFavorite(track.id)
                     Button {

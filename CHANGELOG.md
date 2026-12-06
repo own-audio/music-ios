@@ -9,6 +9,15 @@ package, merged into this repository — is in `docs/history/`.
 
 ## [Unreleased]
 
+### Added
+
+- "Not for Me" on own.audio: a thumb down left of the title in the player, opposite the star.
+  It sends `PUT /api/v2/me/feedback/track/{id}` with `dislike` (the server plays the song less
+  often in this listener's mixes and smart playlists, wearing off over months; the library and
+  the family are untouched) and moves to the next song. Shown only where the source offers the
+  new `dislikes` capability, and not offline. The web app and the Mac list dislikes to take
+  one back. Translated into all seven languages.
+
 ## [1.0.4] - 2026-12-05
 
 ### Added

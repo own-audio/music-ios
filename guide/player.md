@@ -29,7 +29,9 @@ From top to bottom:
 - The down arrow at the top left closes the player; the music goes on. The **✕** at the top
   right stops playback.
 - The cover. Swipe it left for the next song, right for the previous one.
-- The title (a long one scrolls once), and the star to make the song a favorite.
+- The title (a long one scrolls once), and the star to make the song a favorite. On own.audio,
+  the thumb down on the other side means "not for me" (see
+  [Not for me](favorites.md#not-for-me-ownaudio)).
 - The artist and album.
 - The format, for example **FLAC · 44.1 kHz · 16-bit** for lossless or **MP3 320** for a lossy
   file with its bitrate. When volume leveling changes the song's volume, the change is added,

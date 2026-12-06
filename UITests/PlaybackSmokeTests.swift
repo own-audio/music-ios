@@ -71,6 +71,10 @@ final class PlaybackSmokeTests: XCTestCase {
         star.tap()
         XCTAssertTrue(waitUntil(timeout: 5) { star.label == before }, "the star should flip back")
 
+        // "Not for me" is own.audio's alone; not tapped, so the account keeps no dislike.
+        let isOwnAudio = (env["SERVER_HOST"] ?? "").contains("own.audio")
+        XCTAssertEqual(app.buttons["player.dislike"].exists, isOwnAudio, "the thumb down shows on own.audio only")
+
         app.buttons["player.playPause"].tap()
         let playPause = app.buttons["player.playPause"]
         XCTAssertTrue(waitUntil(timeout: 5) { playPause.exists && playPause.label == "Play" }, "pause should pause")

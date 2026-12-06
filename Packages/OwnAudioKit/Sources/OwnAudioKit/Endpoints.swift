@@ -72,6 +72,13 @@ extension OwnAudioClient {
         try await get("me/favourites", query: ["kind": kind.rawValue, "cursor": cursor, "limit": String(limit)])
     }
 
+    /// "Not for me" on a track: the server picks it less often for this listener's mixes and
+    /// smart playlists, wearing off over months. The library and everyone else are untouched.
+    public func dislike(trackId: String) async throws {
+        struct Body: Encodable { let value: String }
+        try await send("PUT", "me/feedback/track/\(trackId)", body: Body(value: "dislike"))
+    }
+
     /// 1 to 5; 0 takes the rating away.
     public func setRating(_ kind: ItemKind, id: String, _ rating: Int) async throws {
         struct Body: Encodable { let rating: Int }
