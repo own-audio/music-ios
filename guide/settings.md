@@ -64,7 +64,10 @@ The color of buttons, links and what's playing: **App Color** (the app's pink, t
 | **Report Plays to the Server** | Tells the server what's playing and counts plays. | On |
 
 On Subsonic servers a play counts once you've heard half a song or four minutes; Jellyfin
-counts by its own rules. Plays made offline are sent later. The server can pass them on to
+counts by its own rules. An own.audio server gets every song you listen to for more than a few
+seconds, with how much of it you heard and whether you played it to the end, skipped it,
+stopped or started something else, and suits its smart playlists to your taste: songs you
+skip early come up less. Plays made offline are sent later. The server can pass them on to
 Last.fm or ListenBrainz, if it is set up to.
 
 ## About

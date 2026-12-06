@@ -10,7 +10,13 @@ struct PendingScrobbles {
         /// How much had been heard when it counted, and when that was; nil for plays kept by an
         /// earlier version.
         var heardSecs: Double? = nil
+        /// When it counted; for a listening session, when it ended.
         var countedAt: Date? = nil
+        /// A whole listening session for a server that takes them (`ListeningSessions`), with
+        /// how it ended (`completed`, `skipped`, `stopped`, `replaced`; nil if the app was
+        /// closed before it ended). Sessions go only as sessions, never as a scrobble.
+        var isSession: Bool? = nil
+        var endedReason: String? = nil
 
         /// The same play always has the same id, so a server that dedupes by it counts a play
         /// sent twice (the answer lost on the way) once.
@@ -18,7 +24,8 @@ struct PendingScrobbles {
             guard let heardSecs else { return nil }
             return OfflineEdit(
                 clientId: "\(trackId)@\(Int64(startedAt.timeIntervalSince1970 * 1000))", itemId: songId,
-                change: .played(startedAt: startedAt, heardSecs: heardSecs), madeAt: countedAt ?? startedAt
+                change: .played(startedAt: startedAt, heardSecs: heardSecs, endedReason: endedReason),
+                madeAt: countedAt ?? startedAt
             )
         }
     }
@@ -48,5 +55,14 @@ struct PendingScrobbles {
 
     private func save(_ entries: [Entry]) {
         defaults.set(try? JSONEncoder().encode(entries), forKey: key)
+    }
+}
+
+extension PendingScrobbles.Entry {
+    init(_ session: ListeningSessionTracker.Session) {
+        self.init(
+            trackId: session.key, startedAt: session.startedAt, heardSecs: session.heardSecs,
+            countedAt: session.endedAt, isSession: true, endedReason: session.endedReason?.rawValue
+        )
     }
 }

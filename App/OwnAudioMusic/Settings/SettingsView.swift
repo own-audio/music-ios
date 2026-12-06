@@ -131,7 +131,7 @@ struct SettingsView: View {
                 ))
                 .accessibilityIdentifier("settings.scrobble")
             } footer: {
-                Text("Tells the server what's playing and counts plays: on Subsonic servers once you've heard half a song or four minutes, on Jellyfin by its own rules. Plays made offline are sent later. The server can pass them on to Last.fm or ListenBrainz.")
+                Text("Tells the server what's playing and counts plays: on Subsonic servers once you've heard half a song or four minutes, on Jellyfin by its own rules. own.audio gets every song you listen to for more than a few seconds, with whether you skipped it, and suits its smart playlists to your taste. Plays made offline are sent later. The server can pass them on to Last.fm or ListenBrainz.")
             }
 
             Section {

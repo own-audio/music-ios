@@ -399,7 +399,7 @@ public final class PlaybackEngine {
             Logger.playback.error("audio configuration keeps changing; pausing")
             isPlaying = false
             pushNowPlayingInfo()
-            closeSpan(atPositionSecs: position, reason: .stopped)
+            closeSpan(atPositionSecs: position, reason: .paused)
             return
         }
         configurationReloadTask?.cancel()
@@ -658,7 +658,7 @@ public final class PlaybackEngine {
         stopTicking()
         saveProgressNow()
         pushNowPlayingInfo()
-        closeSpan(atPositionSecs: currentTime, reason: .stopped)
+        closeSpan(atPositionSecs: currentTime, reason: .paused)
         scheduleEngineIdle()
     }
 
@@ -1925,7 +1925,9 @@ public enum PlaybackStopReason: Sendable {
     case completed
     /// The listener moved to another track in the queue.
     case skipped
-    /// Paused or stopped.
+    /// Paused: the same listening may go on.
+    case paused
+    /// Stopped: the player was closed or emptied.
     case stopped
     /// Something else was started in its place.
     case replaced

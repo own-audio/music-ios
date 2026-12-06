@@ -18,6 +18,27 @@ package, merged into this repository — is in `docs/history/`.
   new `dislikes` capability, and not offline. The web app and the Mac list dislikes to take
   one back. Translated into all seven languages.
 
+### Changed
+
+- Plays on own.audio are reported the way the server learns taste from them: every listening
+  of three seconds or more, not only those past the half-song-or-four-minutes mark, each with
+  how it ended — `completed` when played out, `skipped` on next, previous or a jump in the
+  queue, `stopped` on Stop, `replaced` when something else was started — and the audio
+  actually heard as `listened_ms` (position moved while playing: pauses, seeks and stalls don't
+  count; it was the time since the start). The server counts only plays with an ending for a
+  listener's track preference (an early skip weighs a song down), so until now plays from the
+  phone added nothing to smart playlists. A pause no longer ends a listening; one the app never
+  saw end (closed while paused) is sent at the next launch without a reason. They still go
+  through `/sync/push` and wait on the phone while offline. Subsonic and Jellyfin servers are
+  reported to exactly as before. The **Report Plays to the Server** footer, the guide and the
+  privacy policy say so; translated into all seven languages.
+- The engine tells a pause (`paused`) from a stop (`stopped`).
+
+### Fixed
+
+- Plays from the iPhone app running on a Mac (or a Mac Catalyst build) are reported with
+  `device_kind` `macos`, not `ios`; the sign-in already did.
+
 ## [1.0.4] - 2026-12-05
 
 ### Added

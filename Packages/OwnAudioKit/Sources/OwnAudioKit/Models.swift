@@ -232,6 +232,17 @@ public struct ProgressAnswer: Decodable, Sendable, Equatable {
     public let applied: Bool
 }
 
+/// What the server is told this device is (`device_kind`). The iPhone and iPad app also runs on
+/// Apple-silicon Macs ("Designed for iPad"), and a Mac Catalyst build is a Mac too: both say
+/// `macos`, so the listener's stats put those plays on the Mac.
+public enum DeviceKind {
+    public static let current = kind(isiOSAppOnMac: ProcessInfo.processInfo.isiOSAppOnMac, isMacCatalystApp: ProcessInfo.processInfo.isMacCatalystApp)
+
+    static func kind(isiOSAppOnMac: Bool, isMacCatalystApp: Bool) -> String {
+        isiOSAppOnMac || isMacCatalystApp ? "macos" : "ios"
+    }
+}
+
 /// A play, reported when it ended. `clientId` makes sending it twice harmless.
 public struct Play: Encodable, Sendable, Equatable {
     public let clientId: String
@@ -243,7 +254,7 @@ public struct Play: Encodable, Sendable, Equatable {
     public let deviceKind: String?
     public let endedReason: String?
 
-    public init(clientId: String, kind: ItemKind, id: String, startedAt: Date, endedAt: Date, listenedMs: Int64, deviceKind: String? = "ios", endedReason: String? = nil) {
+    public init(clientId: String, kind: ItemKind, id: String, startedAt: Date, endedAt: Date, listenedMs: Int64, deviceKind: String? = DeviceKind.current, endedReason: String? = nil) {
         self.clientId = clientId
         self.kind = kind
         self.id = id
@@ -335,6 +346,8 @@ public struct OfflineChange: Encodable, Sendable, Equatable {
     public var endedAt: Date?
     public var listenedMs: Int64?
     public var deviceKind: String?
+    /// A play's: `completed`, `skipped`, `stopped` or `replaced`, when known.
+    public var endedReason: String?
 
     init(clientId: String, op: String, kind: ItemKind, id: String, at: Date?) {
         self.clientId = clientId
@@ -361,6 +374,7 @@ public struct OfflineChange: Encodable, Sendable, Equatable {
         change.endedAt = play.endedAt
         change.listenedMs = play.listenedMs
         change.deviceKind = play.deviceKind
+        change.endedReason = play.endedReason
         return change
     }
 }

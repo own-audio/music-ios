@@ -115,6 +115,10 @@ struct OwnAudioPushTests {
         let play = OwnAudioSource.change(.init(clientId: "c3", itemId: "t1", change: .played(startedAt: at, heardSecs: 120.5), madeAt: at.addingTimeInterval(121)))
         #expect(play.op == "play" && play.kind == .track && play.listenedMs == 120_500)
         #expect(play.startedAt == at && play.endedAt == at.addingTimeInterval(121) && play.clientId == "c3")
+        #expect(play.endedReason == nil, "a play counted partway says nothing about its end")
+        let skip = OwnAudioSource.change(.init(clientId: "c4", itemId: "t1", change: .played(startedAt: at, heardSecs: 12, endedReason: "skipped"), madeAt: at.addingTimeInterval(40)))
+        #expect(skip.endedReason == "skipped" && skip.listenedMs == 12_000 && skip.endedAt == at.addingTimeInterval(40))
+        #expect(skip.deviceKind == DeviceKind.current)
     }
 
     @Test("more than 500 go in several requests")

@@ -14574,48 +14574,48 @@
         }
       }
     },
-    "Tells the server what's playing and counts plays: on Subsonic servers once you've heard half a song or four minutes, on Jellyfin by its own rules. Plays made offline are sent later. The server can pass them on to Last.fm or ListenBrainz." : {
+    "Tells the server what's playing and counts plays: on Subsonic servers once you've heard half a song or four minutes, on Jellyfin by its own rules. own.audio gets every song you listen to for more than a few seconds, with whether you skipped it, and suits its smart playlists to your taste. Plays made offline are sent later. The server can pass them on to Last.fm or ListenBrainz." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Říká serveru, co hraje, a počítá přehrání: u serverů Subsonic po poslechu poloviny skladby nebo čtyř minut, u Jellyfinu podle jeho pravidel. Přehrání bez sítě se odešlou později. Server je může předávat na Last.fm nebo ListenBrainz."
+            "value" : "Říká serveru, co hraje, a počítá přehrání: u serverů Subsonic po poslechu poloviny skladby nebo čtyř minut, u Jellyfinu podle jeho pravidel. own.audio dostane každou skladbu, kterou posloucháte déle než pár sekund, i s tím, jestli jste ji přeskočili, a přizpůsobí chytré playlisty vašemu vkusu. Přehrání bez sítě se odešlou později. Server je může předávat na Last.fm nebo ListenBrainz."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sagt dem Server, was läuft, und zählt Wiedergaben: bei Subsonic-Servern, sobald du die Hälfte eines Titels oder vier Minuten gehört hast, bei Jellyfin nach dessen eigenen Regeln. Offline gespielte Titel werden später gesendet. Der Server kann sie an Last.fm oder ListenBrainz weitergeben."
+            "value" : "Sagt dem Server, was läuft, und zählt Wiedergaben: bei Subsonic-Servern, sobald du die Hälfte eines Titels oder vier Minuten gehört hast, bei Jellyfin nach dessen eigenen Regeln. own.audio erhält jeden Titel, den du länger als ein paar Sekunden hörst, und ob du ihn übersprungen hast, und passt die intelligenten Playlists deinem Geschmack an. Offline gespielte Titel werden später gesendet. Der Server kann sie an Last.fm oder ListenBrainz weitergeben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dice al servidor qué está sonando y cuenta las reproducciones: en servidores Subsonic cuando has escuchado la mitad de una canción o cuatro minutos, en Jellyfin según sus propias reglas. Las reproducciones sin conexión se envían más tarde. El servidor puede pasarlas a Last.fm o ListenBrainz."
+            "value" : "Le dice al servidor qué está sonando y cuenta las reproducciones: en servidores Subsonic cuando has escuchado la mitad de una canción o cuatro minutos, en Jellyfin según sus propias reglas. own.audio recibe cada canción que escuchas más de unos segundos, y si la saltaste, y adapta las playlists inteligentes a tus gustos. Las reproducciones sin conexión se envían más tarde. El servidor puede pasarlas a Last.fm o ListenBrainz."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indique au serveur ce qui est en cours de lecture et compte les écoutes : sur les serveurs Subsonic dès que vous avez écouté la moitié d’un morceau ou quatre minutes, sur Jellyfin selon ses propres règles. Les écoutes hors ligne sont envoyées plus tard. Le serveur peut les transmettre à Last.fm ou ListenBrainz."
+            "value" : "Indique au serveur ce qui est en cours de lecture et compte les écoutes : sur les serveurs Subsonic dès que vous avez écouté la moitié d’un morceau ou quatre minutes, sur Jellyfin selon ses propres règles. own.audio reçoit chaque morceau que vous écoutez plus de quelques secondes, et si vous l’avez passé, pour adapter les playlists intelligentes à vos goûts. Les écoutes hors ligne sont envoyées plus tard. Le serveur peut les transmettre à Last.fm ou ListenBrainz."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Közli a szerverrel, mi szól, és számolja a lejátszásokat: Subsonic-szervereken egy szám felének vagy négy percének meghallgatása után, Jellyfinen annak saját szabályai szerint. Az offline lejátszásokat később küldi el. A szerver továbbíthatja őket a Last.fm-nek vagy a ListenBrainznek."
+            "value" : "Közli a szerverrel, mi szól, és számolja a lejátszásokat: Subsonic-szervereken egy szám felének vagy négy percének meghallgatása után, Jellyfinen annak saját szabályai szerint. Az own.audio minden számot megkap, amelyet néhány másodpercnél tovább hallgat, azzal együtt, hogy átugrotta-e, és az okos listákat az ízléséhez igazítja. Az offline lejátszásokat később küldi el. A szerver továbbíthatja őket a Last.fm-nek vagy a ListenBrainznek."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dice al server cosa è in riproduzione e conta gli ascolti: sui server Subsonic dopo metà brano o quattro minuti, su Jellyfin secondo le sue regole. Gli ascolti offline vengono inviati più tardi. Il server può inoltrarli a Last.fm o ListenBrainz."
+            "value" : "Dice al server cosa è in riproduzione e conta gli ascolti: sui server Subsonic dopo metà brano o quattro minuti, su Jellyfin secondo le sue regole. own.audio riceve ogni brano che ascolti per più di qualche secondo, e se l’hai saltato, e adatta le playlist smart ai tuoi gusti. Gli ascolti offline vengono inviati più tardi. Il server può inoltrarli a Last.fm o ListenBrainz."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hovorí serveru, čo hrá, a počíta prehratia: pri serveroch Subsonic po vypočutí polovice skladby alebo štyroch minút, pri Jellyfine podľa jeho pravidiel. Prehratia bez siete sa odošlú neskôr. Server ich môže odovzdávať na Last.fm alebo ListenBrainz."
+            "value" : "Hovorí serveru, čo hrá, a počíta prehratia: pri serveroch Subsonic po vypočutí polovice skladby alebo štyroch minút, pri Jellyfine podľa jeho pravidiel. own.audio dostane každú skladbu, ktorú počúvate dlhšie ako pár sekúnd, aj s tým, či ste ju preskočili, a prispôsobí chytré playlisty vášmu vkusu. Prehratia bez siete sa odošlú neskôr. Server ich môže odovzdávať na Last.fm alebo ListenBrainz."
           }
         }
       }

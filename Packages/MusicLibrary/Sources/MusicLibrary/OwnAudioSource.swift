@@ -15,8 +15,10 @@ public struct OfflineEdit: Sendable, Equatable {
         case favorite(FavoriteKind, Bool)
         /// A song or an album; 0 takes the rating away.
         case rating(FavoriteKind, Int)
-        /// A song heard for `heardSecs`, counted when that much had been heard.
-        case played(startedAt: Date, heardSecs: Double)
+        /// A song heard for `heardSecs`. `endedReason` (`completed`, `skipped`, `stopped`,
+        /// `replaced`) for a listening reported whole when it ended; nil for a play counted
+        /// partway, or one whose end the app never saw.
+        case played(startedAt: Date, heardSecs: Double, endedReason: String? = nil)
     }
 
     /// The phone's own id for it, which makes sending it twice harmless.
@@ -40,6 +42,16 @@ public protocol BatchedOfflineEdits: MusicSource {
     /// sending again. Throws when nothing was answered; `SourceError.unsupported` means this
     /// server has to be sent them one at a time.
     func push(_ edits: [OfflineEdit]) async throws
+}
+
+/// A source that records every listening with how it ended — heard time, and whether it was
+/// played out, skipped, stopped or replaced — rather than only plays that passed a threshold.
+/// The server builds the listener's taste from those endings, so it wants them all, short skips
+/// included. Sent through `push`.
+public protocol ListeningSessions: BatchedOfflineEdits {
+    /// False while the server can only be reached the old way (Subsonic), which counts plays
+    /// by its own rule: then plays go as before.
+    var takesListeningSessions: Bool { get async }
 }
 
 /// A source that says when the library changed elsewhere, so the copy on the phone can catch
@@ -69,7 +81,7 @@ public struct FeedResult: Sendable {
 /// Servers signed in before the app needed no Subsonic key keep one: its Subsonic API (the same
 /// ids) then also sends the "now playing" report, lists music folders, and answers whatever the
 /// API saved nothing for offline or while its sign-in is refused.
-public struct OwnAudioSource: MusicSource, ChangeFeedCatalogue, BatchedOfflineEdits, LiveLibraryUpdates {
+public struct OwnAudioSource: MusicSource, ChangeFeedCatalogue, ListeningSessions, LiveLibraryUpdates {
     /// The account's email.
     public let username: String
     /// The Subsonic API, for a server signed in with a key (before the app needed none).
@@ -766,6 +778,10 @@ public struct OwnAudioSource: MusicSource, ChangeFeedCatalogue, BatchedOfflineEd
     /// The server takes at most this many changes in one request.
     static let pushBatch = 500
 
+    public var takesListeningSessions: Bool {
+        get async { await client.tokens.current != nil }
+    }
+
     public func push(_ edits: [OfflineEdit]) async throws {
         guard await client.tokens.current != nil else { throw SourceError.unsupported }
         let changes = edits.map(Self.change)
@@ -784,10 +800,11 @@ public struct OwnAudioSource: MusicSource, ChangeFeedCatalogue, BatchedOfflineEd
             return .favourite(itemKind(kind), id: edit.itemId, on, at: edit.madeAt, clientId: edit.clientId)
         case .rating(let kind, let rating):
             return .rating(itemKind(kind), id: edit.itemId, rating, at: edit.madeAt, clientId: edit.clientId)
-        case .played(let startedAt, let heardSecs):
+        case .played(let startedAt, let heardSecs, let endedReason):
             return .play(Play(
                 clientId: edit.clientId, kind: .track, id: edit.itemId, startedAt: startedAt,
-                endedAt: max(edit.madeAt, startedAt), listenedMs: Int64(max(heardSecs, 0) * 1000)
+                endedAt: max(edit.madeAt, startedAt), listenedMs: Int64(max(heardSecs, 0) * 1000),
+                endedReason: endedReason
             ))
         }
     }

@@ -188,7 +188,7 @@ struct OwnAudioClientTests {
         let at = Date(timeIntervalSince1970: 1_791_000_000)
         let results = try await client.push([
             .favourite(.album, id: "al1", false, at: at, clientId: "f1"),
-            .play(Play(clientId: "p1", kind: .track, id: "t1", startedAt: at, endedAt: at.addingTimeInterval(200), listenedMs: 190_000)),
+            .play(Play(clientId: "p1", kind: .track, id: "t1", startedAt: at, endedAt: at.addingTimeInterval(200), listenedMs: 190_000, deviceKind: "ios", endedReason: "skipped")),
         ])
         #expect(results.map(\.status) == ["ok", "duplicate"])
         let sent = await mock.requestLog().first!
@@ -203,6 +203,14 @@ struct OwnAudioClientTests {
         #expect(changes[0]["op"] as? String == "unfavourite" && changes[0]["kind"] as? String == "album")
         #expect(changes[0]["rating"] == nil, "what a change doesn't have is left out")
         #expect(changes[1]["listened_ms"] as? Int == 190_000 && changes[1]["client_id"] as? String == "p1")
+        #expect(changes[1]["ended_reason"] as? String == "skipped" && changes[1]["device_kind"] as? String == "ios")
+    }
+
+    @Test("an iPhone app on a Mac, or a Catalyst build, reports plays as macos")
+    func deviceKind() {
+        #expect(DeviceKind.kind(isiOSAppOnMac: false, isMacCatalystApp: false) == "ios")
+        #expect(DeviceKind.kind(isiOSAppOnMac: true, isMacCatalystApp: false) == "macos")
+        #expect(DeviceKind.kind(isiOSAppOnMac: false, isMacCatalystApp: true) == "macos")
     }
 
     @Test("event stream: fields until a blank line, comments skipped, CRLF too")

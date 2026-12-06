@@ -322,6 +322,40 @@ struct PlaybackEngineStreamingTests {
         #expect(completed == ["first"], "and stays paused")
     }
 
+    /// own.audio learns the listener's taste from how each listening ended, so a pause must
+    /// not read as a stop, and moving through the queue must read as a skip.
+    @Test("stop reasons: pause, seek, next, previous, a jump, something else started, stop")
+    func stopReasons() async throws {
+        let harness = try await makeHarness(suffix: "reasons", audioData: try fixtureData("test-tone.mp3"))
+        let engine = harness.engine
+        var stopped: [String] = []
+        engine.onPlaybackStopped = { track, _, reason in stopped.append("\(track.id):\(reason)") }
+        let tracks = (1...3).map { makeTrack(id: "t\($0)", durationSecs: 30) }
+
+        await engine.play(tracks: tracks)
+        try await waitUntil(timeout: 5) { engine.isPlaying }
+        engine.pause()
+        #expect(stopped == ["t1:paused"])
+        engine.togglePlayPause()
+        await engine.seek(to: 0.5)
+        #expect(stopped.last == "t1:seeked")
+        engine.next()
+        try await waitUntil(timeout: 5) { engine.isPlaying && engine.currentTrack?.id == "t2" }
+        #expect(stopped.last == "t1:skipped")
+        // Right at its start, previous goes back a track rather than restarting this one.
+        engine.previous()
+        try await waitUntil(timeout: 5) { engine.isPlaying && engine.currentTrack?.id == "t1" }
+        #expect(stopped.last == "t2:skipped")
+        engine.jump(toTrackId: "t3")
+        try await waitUntil(timeout: 5) { engine.isPlaying && engine.currentTrack?.id == "t3" }
+        #expect(stopped.last == "t1:skipped")
+        await engine.play(tracks: [makeTrack(id: "other", durationSecs: 30)])
+        try await waitUntil(timeout: 5) { engine.isPlaying && engine.currentTrack?.id == "other" }
+        #expect(stopped.last == "t3:replaced")
+        engine.stop()
+        #expect(stopped.last == "other:stopped")
+    }
+
     /// Play Next once the old next track is already chained onto the node: the new one plays
     /// next, then the rest, each once.
     @Test("Play Next after the next track is chained: the new one plays next, nothing twice")

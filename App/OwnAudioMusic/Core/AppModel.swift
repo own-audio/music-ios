@@ -244,6 +244,9 @@ final class AppModel {
         #endif
     }
     private var scrobbler: ScrobbleTracker?
+    private var listenings: ListeningSessionTracker?
+    /// A listening the last run never saw end, queued once the servers are known.
+    private var listeningLeftOver: ListeningSessionTracker.Session?
     private var scrobbleTickTask: Task<Void, Never>?
     private let pendingScrobbles = PendingScrobbles()
     private let pendingChanges = PendingChanges()
@@ -454,6 +457,7 @@ final class AppModel {
             await chooseAddresses()
             await syncCatalogues()
         }
+        await queueListeningLeftOver()
         await flushPendingScrobbles()
         await flushPendingChanges()
         await refreshWidget(fetch: true)
@@ -1033,13 +1037,23 @@ final class AppModel {
 
     // MARK: - Scrobbling
 
+    /// Two ways of counting plays, side by side, because servers want different things.
+    /// Subsonic and Jellyfin get a play once a track counts as played (`ScrobbleTracker`, their
+    /// rule); own.audio gets every listening whole, with how it ended (`ListeningSessionTracker`),
+    /// and learns the listener's taste from the skips. `report` sends each to the servers that
+    /// want it.
     private func wireScrobbling() {
         let scrobbler = ScrobbleTracker { [weak self] event in self?.report(event) }
         self.scrobbler = scrobbler
+        let listenings = ListeningSessionTracker { [weak self] session in self?.report(session) }
+        self.listenings = listenings
+        listeningLeftOver = takeSessionInProgress()
         engine.onPlaybackStarted = { [weak self] track, position in
             self?.concertStarted(track)
             guard let self, self.scrobblingEnabled else { return }
             scrobbler.started(key: track.id, durationSecs: track.durationSecs)
+            listenings.started(key: track.id, positionSecs: position)
+            self.keepSessionInProgress()
             self.startScrobbleTicks()
             Task { await self.reportSession(.start, trackId: track.id, position: position) }
         }
@@ -1051,9 +1065,19 @@ final class AppModel {
             guard let self, self.scrobblingEnabled else { return }
             let isEnd: Bool = switch reason {
             case .completed, .skipped, .replaced: true
-            case .stopped, .seeked: false
+            case .paused, .stopped, .seeked: false
             }
             scrobbler.stopped(key: track.id, isEnd: isEnd)
+            let stop: ListeningSessionTracker.Stop = switch reason {
+            case .paused: .paused
+            case .seeked: .seeked
+            case .completed: .ended(.completed)
+            case .skipped: .ended(.skipped)
+            case .stopped: .ended(.stopped)
+            case .replaced: .ended(.replaced)
+            }
+            listenings.stopped(key: track.id, positionSecs: position, stop)
+            self.keepSessionInProgress()
             // A seek is a jump inside the same playback, not its end.
             if reason != .seeked {
                 Task { await self.reportSession(.stopped, trackId: track.id, position: position) }
@@ -1095,6 +1119,10 @@ final class AppModel {
                     return
                 }
                 self.scrobbler?.tick()
+                if let track = self.engine.currentTrack {
+                    self.listenings?.tick(key: track.id, positionSecs: self.engine.currentTime)
+                    self.keepSessionInProgress()
+                }
                 // Without a report now and then the server takes the session for ended.
                 if let track = self.engine.currentTrack {
                     await self.reportSession(.progress, trackId: track.id, position: self.engine.currentTime)
@@ -1116,6 +1144,8 @@ final class AppModel {
                 break
             case .played(let trackId, let startedAt, let heardSecs):
                 guard !reportedLive.contains(trackId) else { return }
+                // A server that takes whole listenings gets this one when it ends.
+                guard await !takesListeningSessions(trackId) else { return }
                 let entry = PendingScrobbles.Entry(trackId: trackId, startedAt: startedAt, heardSecs: heardSecs, countedAt: Date())
                 if await submit(entry) {
                     await flushPendingScrobbles()
@@ -1124,6 +1154,52 @@ final class AppModel {
                 }
             }
         }
+    }
+
+    private func report(_ session: ListeningSessionTracker.Session) {
+        Task {
+            guard await takesListeningSessions(session.key) else { return }
+            let entry = PendingScrobbles.Entry(session)
+            if await submit(entry) {
+                await flushPendingScrobbles()
+            } else {
+                pendingScrobbles.add(entry)
+            }
+        }
+    }
+
+    private func takesListeningSessions(_ trackId: String) async -> Bool {
+        guard let (source, _) = await resolve(trackId), let sessions = source as? any ListeningSessions else { return false }
+        return await sessions.takesListeningSessions
+    }
+
+    private static let sessionInProgressKey = "listeningSessionInProgress"
+
+    /// The listening not yet ended, kept so it isn't lost if the app is closed meanwhile —
+    /// paused in the background, iOS may end it at any time.
+    private func keepSessionInProgress() {
+        let defaults = UserDefaults.standard
+        if let session = listenings?.inProgress, let data = try? JSONEncoder().encode(session) {
+            defaults.set(data, forKey: Self.sessionInProgressKey)
+        } else {
+            defaults.removeObject(forKey: Self.sessionInProgressKey)
+        }
+    }
+
+    private func takeSessionInProgress() -> ListeningSessionTracker.Session? {
+        let defaults = UserDefaults.standard
+        defer { defaults.removeObject(forKey: Self.sessionInProgressKey) }
+        guard let data = defaults.data(forKey: Self.sessionInProgressKey) else { return nil }
+        return try? JSONDecoder().decode(ListeningSessionTracker.Session.self, from: data)
+    }
+
+    /// A listening the last run never saw end goes as far as it got, with no reason, which the
+    /// server reads as "don't know" rather than as a skip or a stop. Sent with the next flush.
+    private func queueListeningLeftOver() async {
+        guard let session = listeningLeftOver else { return }
+        listeningLeftOver = nil
+        guard scrobblingEnabled, session.isWorthReporting, await takesListeningSessions(session.key) else { return }
+        pendingScrobbles.add(PendingScrobbles.Entry(session))
     }
 
     private func submit(_ entry: PendingScrobbles.Entry) async -> Bool {
@@ -1137,10 +1213,16 @@ final class AppModel {
                 return true
             } catch SourceError.network, SourceError.offline {
                 return false
+            } catch SourceError.unsupported, SourceError.signInRejected, SourceError.notAllowed {
+                // A session is not a scrobble: signed in the old way, or no longer at all, it
+                // has nowhere to go.
+                if entry.isSession == true { return true }
             } catch {
-                // Signed in the old way, or refused: reported as below.
+                // Refused for now (the server is in trouble): a session waits for the next try.
+                if entry.isSession == true { return false }
             }
         }
+        if entry.isSession == true { return true }
         do {
             try await source.reportPlayed(songId: songId, at: entry.startedAt)
             return true
